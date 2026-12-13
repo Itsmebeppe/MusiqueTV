@@ -6,6 +6,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -24,3 +27,13 @@ jobs:
         with:
           name: MusiqueTV-apk
           path: app/build/outputs/apk/release/*.apk
+      # Publie aussi l'APK dans « Releases » : lien direct pour l'appli Downloader sur la TV
+      - name: Renommer l'APK
+        run: cp app/build/outputs/apk/release/app-release.apk MusiqueTV.apk
+      - uses: softprops/action-gh-release@v2
+        if: github.ref == 'refs/heads/main'
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Musique TV (version ${{ github.run_number }})
+          make_latest: true
+          files: MusiqueTV.apk
